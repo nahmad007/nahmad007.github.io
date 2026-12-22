@@ -19,7 +19,7 @@
 <main><article>
 <section><h2>Who gets the last pair?</h2>
 <p>Two shoppers see one pair of shoes available in their size. Both click checkout. If each request reads the stock count before either one puts the pair on hold, both shoppers could receive a confirmation.</p>
-<p>My Java lab puts the availability check, the reservation decision and the stock update inside one synchronized block. Within that service instance, the second request sees the result of the first.</p></section>
+<p>My Java lab puts the availability check, the reservation decision and the stock update in one synchronized Java method. Within that service instance, the second request sees the result of the first.</p></section>
 <section><h2>What happens when checkout retries?</h2>
 <p>Suppose checkout reserves the pair under request ID <code>R42</code>, but the confirmation times out. The shopper tries again.</p>
 <ul><li><strong>Same ID, same quantity.</strong> The service returns the original decision, even though available stock is now zero.</li>
