@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Java inventory reservation under concurrency | Nadeem Ahmad</title>
+<meta name="description" content="How a Java 21 lab handles 80 requests for 25 units of stock, prevents duplicate reservations and returns stock exactly once in a single JVM.">
+<link rel="canonical" href="https://nahmad007.github.io/java-inventory-reservation.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Java inventory reservation under concurrency | Nadeem Ahmad">
+<meta property="og:url" content="https://nahmad007.github.io/java-inventory-reservation.html">
+<meta property="og:description" content="How a Java 21 lab handles 80 requests for 25 units of stock, prevents duplicate reservations and returns stock exactly once in a single JVM.">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How 80 checkout requests compete for 25 units of stock","url":"https://nahmad007.github.io/java-inventory-reservation.html","description":"How a Java 21 lab handles 80 requests for 25 units of stock, prevents duplicate reservations and returns stock exactly once in a single JVM.","author":{"@type":"Person","name":"Nadeem Ahmad","url":"https://nahmad007.github.io/","@id":"https://nahmad007.github.io/#nadeem-ahmad"},"inLanguage":"en-IN"}</script>
+<style>*{box-sizing:border-box}body{margin:0;background:#f4f7fa;color:#14283d;font:17px/1.7 system-ui,sans-serif}header{background:#10283e;color:white;padding:64px 24px}main,header>div,footer{max-width:920px;margin:auto}main{padding:24px}h1{font-size:clamp(36px,7vw,64px);line-height:1.1;margin:12px 0}h2{color:#075e63}section{background:white;border-radius:12px;padding:24px;margin:20px 0}a{color:#07666b}header a{color:#9de8df}footer{padding:24px} .tag{color:#9de8df;letter-spacing:2px;font-size:13px}li{margin:.7em 0}ul{padding-left:1.25em}h1{font-size:clamp(30px,5vw,48px)}main{max-width:800px}code{overflow-wrap:anywhere}p:last-child{margin-bottom:0}h2{line-height:1.25;margin-top:0}</style>
+</head><body>
+<header><div><a href="/">Nadeem Ahmad · Engineering portfolio</a>
+<p class="tag">JAVA 21 · INVENTORY RESERVATION</p>
+<h1>How 80 checkout requests compete for 25 units of stock</h1>
+<p>By Nadeem Ahmad · AI-assisted learning project</p></div></header>
+<main><article>
+<section><h2>Who gets the last pair?</h2>
+<p>Two shoppers see one pair of shoes available in their size. Both click checkout. If each request reads the stock count before either one puts the pair on hold, both shoppers could receive a confirmation.</p>
+<p>My Java lab puts the availability check, the reservation decision and the stock update inside one synchronized block. Within that service instance, the second request sees the result of the first.</p></section>
+<section><h2>What happens when checkout retries?</h2>
+<p>Suppose checkout reserves the pair under request ID <code>R42</code>, but the confirmation times out. The shopper tries again.</p>
+<ul><li><strong>Same ID, same quantity.</strong> The service returns the original decision, even though available stock is now zero.</li>
+<li><strong>Same ID, different quantity.</strong> The service rejects the conflicting request.</li>
+<li><strong>Two cancellations.</strong> The first release returns the pair to stock. The second leaves the count at one.</li></ul></section>
+<section><h2>Run the concurrency test</h2>
+<p>Download <a href="https://github.com/nahmad007/Ecommerce/blob/master/labs/inventory-reservation/InventoryReservationLab.java">InventoryReservationLab.java</a> and run <code>java InventoryReservationLab.java</code> with JDK 21.</p>
+<p>The test starts 80 competing tasks with 25 units available. It checks that exactly 25 unique reservations succeed and zero units remain. Which requests win can change between runs.</p></section>
+<section><h2>What changes with two service instances?</h2>
+<p>Each JVM has its own lock. If two instances independently start with 25 units, they could promise 50 between them. For a shared inventory service, I’d test a conditional stock update and a unique reservation key in one database transaction.</p>
+<p>My next test would interrupt the response after the transaction commits and send the retry to a different instance. The shopper should get the original reservation and the stock count should stay unchanged.</p>
+<a href="https://github.com/nahmad007/Ecommerce/tree/master/labs/inventory-reservation">Read the lab setup and limitations on GitHub</a></section>
+</article></main><footer><a href="/">Nadeem Ahmad · IBM Sterling OMS and Java experience</a></footer></body></html>
